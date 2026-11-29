@@ -1,0 +1,283 @@
+import datetime
+import os
+
+EXPENSES_FILE = "expenses.txt"
+BUDGET_FILE = "budgets.txt"
+CATEGORIES = ("Food", "Transport", "Academic", "Entertainment", "Utilities", "Other")
+
+
+# --- Activity 6: Simple Class for Expense ---
+class Expense:
+    def __init__(self, exp_id, date, category, amount, note):
+        self.exp_id = exp_id
+        self.date = date
+        self.category = category
+        self.amount = float(amount)
+        self.note = note
+
+
+# --- F1: Create & Load Files (Sahil Swain - S26CSEU2716) ---
+def start_files():
+    if not os.path.exists(EXPENSES_FILE):
+        f = open(EXPENSES_FILE, "w")
+        f.write("E101|2026-10-12|Academic|850.0|Reference Books\n")
+        f.write("E102|2026-10-15|Food|420.0|Campus Cafeteria\n")
+        f.write("E103|2026-10-20|Entertainment|650.0|Movie Ticket\n")
+        f.close()
+
+    if not os.path.exists(BUDGET_FILE):
+        f = open(BUDGET_FILE, "w")
+        f.write("Food|4000.0\n")
+        f.write("Transport|1500.0\n")
+        f.write("Academic|2500.0\n")
+        f.write("Entertainment|2000.0\n")
+        f.write("Utilities|1500.0\n")
+        f.write("Other|1000.0\n")
+        f.close()
+
+
+def get_all_expenses():
+    expense_list = []
+    if not os.path.exists(EXPENSES_FILE):
+        return expense_list
+
+    f = open(EXPENSES_FILE, "r")
+    for line in f:
+        line = line.strip()
+        if line != "":
+            parts = line.split("|")
+            item = Expense(parts[0], parts[1], parts[2], float(parts[3]), parts[4])
+            expense_list.append(item)
+    f.close()
+    return expense_list
+
+
+def get_all_budgets():
+    budget_dict = {}
+    if not os.path.exists(BUDGET_FILE):
+        return budget_dict
+
+    f = open(BUDGET_FILE, "r")
+    for line in f:
+        line = line.strip()
+        if line != "":
+            parts = line.split("|")
+            budget_dict[parts[0]] = float(parts[1])
+    f.close()
+    return budget_dict
+
+
+# --- F2: Check Inputs & Add Expense (Nakul Sharma - S26CSEU2528) ---
+def get_date():
+    while True:
+        d = input("Enter date (YYYY-MM-DD) or press Enter for today: ").strip()
+        if d == "":
+            return str(datetime.date.today())
+        try:
+            datetime.datetime.strptime(d, "%Y-%m-%d")
+            return d
+        except ValueError:
+            print("Wrong format! Use YYYY-MM-DD (example: 2026-11-29).")
+
+
+def get_category():
+    print("\nCategories:")
+    for i in range(len(CATEGORIES)):
+        print(i + 1, ".", CATEGORIES[i])
+
+    while True:
+        choice = input("Pick category number (1-6): ").strip()
+        if choice in ("1", "2", "3", "4", "5", "6"):
+            return CATEGORIES[int(choice) - 1]
+        print("Invalid choice! Enter 1 to 6.")
+
+
+def get_amount(message):
+    while True:
+        try:
+            amt = float(input(message))
+            if amt > 0:
+                return round(amt, 2)
+            else:
+                print("Amount must be greater than 0.")
+        except ValueError:
+            print("Please type a number only.")
+
+
+def add_expense():
+    date = get_date()
+    cat = get_category()
+    amt = get_amount("Enter amount (Rs.): ")
+    note = input("Enter short note: ").strip()
+    if note == "":
+        note = "General"
+
+    old_list = get_all_expenses()
+    new_id = "E" + str(101 + len(old_list))
+
+    f = open(EXPENSES_FILE, "a")
+    f.write(f"{new_id}|{date}|{cat}|{amt}|{note}\n")
+    f.close()
+
+    print(f"Saved! Added Rs. {amt} in {cat} (ID: {new_id})")
+
+
+# --- F3: Budget Limits & Warnings (Sahibjeet Singh - S26CSEU2503) ---
+def change_budget():
+    budgets = get_all_budgets()
+    cat = get_category()
+    new_limit = get_amount(f"Enter new monthly budget for {cat}: ")
+    budgets[cat] = new_limit
+
+    f = open(BUDGET_FILE, "w")
+    for c in budgets:
+        f.write(f"{c}|{budgets[c]}\n")
+    f.close()
+
+    print(f"Updated {cat} budget to Rs. {new_limit}")
+
+
+def check_budgets():
+    expenses = get_all_expenses()
+    budgets = get_all_budgets()
+
+    print("\nCategory        | Spent     | Budget    | Used %  | Status")
+    print("-" * 62)
+
+    for cat in CATEGORIES:
+        spent = 0.0
+        for e in expenses:
+            if e.category == cat:
+                spent = spent + e.amount
+
+        limit = budgets[cat]
+        percent = round((spent / limit) * 100, 1)
+
+        if percent > 100:
+            status = "OVERSPENT!"
+        elif percent >= 80:
+            status = "WARNING (>=80%)"
+        else:
+            status = "Safe"
+
+        print(f"{cat:<15} | Rs.{spent:<6.1f} | Rs.{limit:<6.1f} | {percent:>5}% | {status}")
+
+
+# --- F4: Spending Forecast & Health Score (Aayan Juneja - S26CSEU2744) ---
+def show_summary():
+    expenses = get_all_expenses()
+    budgets = get_all_budgets()
+
+    if len(expenses) == 0:
+        print("No expenses found. Add an expense first!")
+        return
+
+    total_spent = 0.0
+    for e in expenses:
+        total_spent = total_spent + e.amount
+
+    total_budget = 0.0
+    for c in budgets:
+        total_budget = total_budget + budgets[c]
+
+    # Find highest spending category
+    top_cat = ""
+    top_amt = 0.0
+    for cat in CATEGORIES:
+        cat_sum = 0.0
+        for e in expenses:
+            if e.category == cat:
+                cat_sum = cat_sum + e.amount
+        if cat_sum > top_amt:
+            top_amt = cat_sum
+            top_cat = cat
+
+    # Count unique days spent
+    unique_days = []
+    for e in expenses:
+        if e.date not in unique_days:
+            unique_days.append(e.date)
+
+    days = len(unique_days)
+    daily_avg = round(total_spent / days, 2)
+    monthly_est = round(daily_avg * 30, 2)
+
+    # Simple 0 to 100 Health Score
+    used_percent = (total_spent / total_budget) * 100
+    score = round(100 - used_percent, 1)
+    if score < 0:
+        score = 0.0
+
+    print("\n==========================================")
+    print("         SMARTSPEND SUMMARY REPORT        ")
+    print("==========================================")
+    print("Total Spent       : Rs.", total_spent)
+    print("Total Budget      : Rs.", total_budget)
+    print("Daily Average     : Rs.", daily_avg, "per day")
+    print("30-Day Estimate   : Rs.", monthly_est)
+    print("Top Category      :", top_cat, "(Rs.", top_amt, ")")
+    print("Health Score      :", score, "/ 100")
+    print("==========================================")
+
+
+# --- F5: View Table, Save Report & Menu (Dev Karan - S26CSEU2770) ---
+def show_all_expenses():
+    expenses = get_all_expenses()
+    if len(expenses) == 0:
+        print("No expenses recorded yet.")
+        return
+
+    print("\nID    | Date       | Category       | Amount    | Note")
+    print("-" * 60)
+    for e in expenses:
+        print(f"{e.exp_id:<5} | {e.date:<10} | {e.category:<14} | Rs.{e.amount:<6.1f} | {e.note}")
+
+
+def save_report_file():
+    expenses = get_all_expenses()
+    total = 0.0
+    for e in expenses:
+        total = total + e.amount
+
+    f = open("summary.txt", "w")
+    f.write("SMARTSPEND AUDIT REPORT\n")
+    f.write("Total Entries : " + str(len(expenses)) + "\n")
+    f.write("Total Spent   : Rs. " + str(total) + "\n")
+    f.close()
+    print("Saved report to summary.txt")
+
+
+def main():
+    start_files()
+    while True:
+        print("\n=== SMARTSPEND MENU ===")
+        print("1. Add Expense")
+        print("2. View All Expenses")
+        print("3. Check Budget Warnings")
+        print("4. Update Category Budget")
+        print("5. Spending Forecast & Health Score")
+        print("6. Save Summary File")
+        print("7. Exit")
+
+        choice = input("Enter choice (1-7): ").strip()
+
+        if choice == "1":
+            add_expense()
+        elif choice == "2":
+            show_all_expenses()
+        elif choice == "3":
+            check_budgets()
+        elif choice == "4":
+            change_budget()
+        elif choice == "5":
+            show_summary()
+        elif choice == "6":
+            save_report_file()
+        elif choice == "7":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice! Pick 1 to 7.")
+
+
+main()
