@@ -8,12 +8,12 @@ CATEGORIES = ("Food", "Transport", "Academic", "Entertainment", "Utilities", "Ot
 
 # --- Activity 6: Simple Class for Expense ---
 class Expense:
-    def __init__(self, exp_id, date, category, amount, note):
-        self.exp_id = exp_id
-        self.date = date
-        self.category = category
+    def __init__(self, expense_id, expense_date, expense_category, amount, description):
+        self.exp_id = expense_id
+        self.date = expense_date
+        self.category = expense_category
         self.amount = float(amount)
-        self.note = note
+        self.note = description
 
 
 # --- F1: Create & Load Files (Sahil Swain - S26CSEU2716) ---
