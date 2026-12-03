@@ -142,34 +142,50 @@ def add_expense():
 
 
 # --- F3: Budget Limits & Warnings (Sahibjeet Singh - S26CSEU2503) ---
+import datetime
+import os
+
+
 def change_budget():
     budgets = get_all_budgets()
     cat = get_category()
     new_limit = get_amount(f"Enter new monthly budget for {cat}: ")
     budgets[cat] = new_limit
 
-    f = open(BUDGET_FILE, "w")
-    for c in budgets:
-        f.write(f"{c}|{budgets[c]}\n")
-    f.close()
+    # Write to a temp file first, then swap it in. If the program crashes
+    # mid-write, the old budget file is still intact.
+    temp_file = BUDGET_FILE + ".tmp"
+    with open(temp_file, "w") as f:
+        for c, limit in budgets.items():
+            f.write(f"{c}|{limit}\n")
+    os.replace(temp_file, BUDGET_FILE)
 
     print(f"Updated {cat} budget to Rs. {new_limit}")
 
 
-def check_budgets():
+def check_budgets(month=None):
+    # month looks like "2026-12"; default is the current month
+    if month is None:
+        month = datetime.date.today().strftime("%Y-%m")
+
     expenses = get_all_expenses()
     budgets = get_all_budgets()
 
-    print("\nCategory        | Spent     | Budget    | Used %  | Status")
-    print("-" * 62)
+    print(f"\nBudget status for {month}")
+    print(f"\n{'Category':<15} | {'Spent':<11} | {'Budget':<11} | {'Used %':>7} | Status")
+    print("-" * 66)
 
     for cat in CATEGORIES:
         spent = 0.0
         for e in expenses:
-            if e.category == cat:
-                spent = spent + e.amount
+            if e.category == cat and e.date.startswith(month):
+                spent += e.amount
 
-        limit = budgets[cat]
+        limit = budgets.get(cat, 0)
+        if limit <= 0:
+            print(f"{cat:<15} | Rs.{spent:<8.1f} | {'not set':<11} | {'-':>7} | No budget")
+            continue
+
         percent = round((spent / limit) * 100, 1)
 
         if percent > 100:
@@ -179,8 +195,7 @@ def check_budgets():
         else:
             status = "Safe"
 
-        print(f"{cat:<15} | Rs.{spent:<6.1f} | Rs.{limit:<6.1f} | {percent:>5}% | {status}")
-
+        print(f"{cat:<15} | Rs.{spent:<8.1f} | Rs.{limit:<8.1f} | {percent:>6}% | {status}")
 
 # --- F4: Spending Forecast & Health Score (Aayan Juneja - S26CSEU2744) ---
 def show_summary():
