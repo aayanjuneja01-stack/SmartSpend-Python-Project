@@ -68,56 +68,75 @@ def get_all_budgets():
 
 
 # --- F2: Check Inputs & Add Expense (Nakul Sharma - S26CSEU2528) ---
+import datetime
+import math
+
+
 def get_date():
     while True:
         d = input("Enter date (YYYY-MM-DD) or press Enter for today: ").strip()
         if d == "":
             return str(datetime.date.today())
         try:
-            datetime.datetime.strptime(d, "%Y-%m-%d")
-            return d
+            # Return the parsed date so "2026-1-5" is saved as "2026-01-05"
+            return datetime.datetime.strptime(d, "%Y-%m-%d").strftime("%Y-%m-%d")
         except ValueError:
             print("Wrong format! Use YYYY-MM-DD (example: 2026-11-29).")
 
 
 def get_category():
     print("\nCategories:")
-    for i in range(len(CATEGORIES)):
-        print(i + 1, ".", CATEGORIES[i])
+    for i, name in enumerate(CATEGORIES, start=1):
+        print(i, ".", name)
 
     while True:
-        choice = input("Pick category number (1-6): ").strip()
-        if choice in ("1", "2", "3", "4", "5", "6"):
+        choice = input(f"Pick category number (1-{len(CATEGORIES)}): ").strip()
+        if choice.isdigit() and 1 <= int(choice) <= len(CATEGORIES):
             return CATEGORIES[int(choice) - 1]
-        print("Invalid choice! Enter 1 to 6.")
+        print(f"Invalid choice! Enter 1 to {len(CATEGORIES)}.")
 
 
 def get_amount(message):
     while True:
         try:
             amt = float(input(message))
-            if amt > 0:
-                return round(amt, 2)
-            else:
-                print("Amount must be greater than 0.")
         except ValueError:
             print("Please type a number only.")
+            continue
+        # float() accepts "nan" and "inf", so check for those too
+        if math.isfinite(amt) and amt > 0:
+            return round(amt, 2)
+        print("Amount must be a number greater than 0.")
+
+
+def get_next_id():
+    """Next ID based on the highest ID in the file, not the line count,
+    so IDs stay unique even if expenses were deleted."""
+    highest = 100
+    try:
+        with open(EXPENSES_FILE, "r") as f:
+            for line in f:
+                exp_id = line.split("|")[0].strip()
+                if exp_id.startswith("E") and exp_id[1:].isdigit():
+                    highest = max(highest, int(exp_id[1:]))
+    except FileNotFoundError:
+        pass
+    return "E" + str(highest + 1)
 
 
 def add_expense():
     date = get_date()
     cat = get_category()
     amt = get_amount("Enter amount (Rs.): ")
-    note = input("Enter short note: ").strip()
+    # "|" is the field separator in the file, so remove it from the note
+    note = input("Enter short note: ").strip().replace("|", "/")
     if note == "":
         note = "General"
 
-    old_list = get_all_expenses()
-    new_id = "E" + str(101 + len(old_list))
+    new_id = get_next_id()
 
-    f = open(EXPENSES_FILE, "a")
-    f.write(f"{new_id}|{date}|{cat}|{amt}|{note}\n")
-    f.close()
+    with open(EXPENSES_FILE, "a") as f:
+        f.write(f"{new_id}|{date}|{cat}|{amt}|{note}\n")
 
     print(f"Saved! Added Rs. {amt} in {cat} (ID: {new_id})")
 
