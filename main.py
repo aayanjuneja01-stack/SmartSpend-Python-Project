@@ -274,15 +274,29 @@ def show_summary():
 # --- F5: View Table, Save Report & Menu (Dev Karan - S26CSEU2770) ---
 def show_all_expenses():
     expenses = get_all_expenses()
-    if len(expenses) == 0:
-        print("No expenses recorded yet.")
+
+    if not expenses:
+        print("\nNo expenses found!")
         return
 
-    print("\nID    | Date       | Category       | Amount    | Note")
-    print("-" * 60)
-    for e in expenses:
-        print(f"{e.exp_id:<5} | {e.date:<10} | {e.category:<14} | Rs.{e.amount:<6.1f} | {e.note}")
+    print("\n" + "=" * 75)
+    print("                 ALL EXPENSE RECORDS")
+    print("=" * 75)
 
+    print(f"{'ID':<6} {'Date':<12} {'Category':<16} {'Amount (Rs.)':<15} {'Note'}")
+    print("-" * 75)
+
+    for expense in expenses:
+        print(
+            f"{expense.exp_id:<6} "
+            f"{expense.date:<12} "
+            f"{expense.category:<16} "
+            f"{expense.amount:<15.2f} "
+            f"{expense.note}"
+        )
+
+    print("=" * 75)
+    print(f"Total expenses displayed: {len(expenses)}")
 
 def save_report_file():
     expenses = get_all_expenses()
