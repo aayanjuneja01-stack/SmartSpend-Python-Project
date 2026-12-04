@@ -39,19 +39,34 @@ def start_files():
 
 
 def get_all_expenses():
-    expense_list = []
-    if not os.path.exists(EXPENSES_FILE):
-        return expense_list
 
-    f = open(EXPENSES_FILE, "r")
-    for line in f:
-        line = line.strip()
-        if line != "":
-            parts = line.split("|")
-            item = Expense(parts[0], parts[1], parts[2], float(parts[3]), parts[4])
-            expense_list.append(item)
-    f.close()
-    return expense_list
+    records = []
+
+    if not os.path.isfile(EXPENSES_FILE):
+        return records
+
+    with open(EXPENSES_FILE, "r") as file:
+
+        for record in file:
+
+            record = record.strip()
+
+            if not record:
+                continue
+
+            details = record.split("|")
+
+            expense = Expense(
+                details[0],
+                details[1],
+                details[2],
+                float(details[3]),
+                details[4]
+            )
+
+            records.append(expense)
+
+    return records
 
 
 def get_all_budgets():
