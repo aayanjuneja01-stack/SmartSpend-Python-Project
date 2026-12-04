@@ -300,17 +300,34 @@ def show_all_expenses():
 
 def save_report_file():
     expenses = get_all_expenses()
-    total = 0.0
-    for e in expenses:
-        total = total + e.amount
 
-    f = open("summary.txt", "w")
-    f.write("SMARTSPEND AUDIT REPORT\n")
-    f.write("Total Entries : " + str(len(expenses)) + "\n")
-    f.write("Total Spent   : Rs. " + str(total) + "\n")
-    f.close()
-    print("Saved report to summary.txt")
+    total = sum(expense.amount for expense in expenses)
 
+    with open("summary.txt", "w") as file:
+        file.write("=" * 40 + "\n")
+        file.write("       SMARTSPEND AUDIT REPORT\n")
+        file.write("=" * 40 + "\n\n")
+
+        file.write(f"Total Entries : {len(expenses)}\n")
+        file.write(f"Total Spent   : Rs. {total:.2f}\n")
+
+        if expenses:
+            file.write("\nEXPENSE SUMMARY\n")
+            file.write("-" * 40 + "\n")
+
+            for expense in expenses:
+                file.write(
+                    f"ID: {expense.exp_id} | "
+                    f"Date: {expense.date} | "
+                    f"Category: {expense.category} | "
+                    f"Amount: Rs. {expense.amount:.2f}\n"
+                )
+        else:
+            file.write("\nNo expenses recorded yet.\n")
+
+        file.write("\n" + "=" * 40 + "\n")
+
+    print("\nReport successfully saved to summary.txt")
 
 def main():
     start_files()
