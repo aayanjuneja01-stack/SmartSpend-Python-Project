@@ -17,23 +17,25 @@ class Expense:
 
 
 # --- F1: Create & Load Files (Sahil Swain - S26CSEU2716) ---
-def start_files():
-    if not os.path.exists(EXPENSES_FILE):
-        f = open(EXPENSES_FILE, "w")
-        f.write("E101|2026-10-12|Academic|850.0|Reference Books\n")
-        f.write("E102|2026-10-15|Food|420.0|Campus Cafeteria\n")
-        f.write("E103|2026-10-20|Entertainment|650.0|Movie Ticket\n")
-        f.close()
+import os
 
-    if not os.path.exists(BUDGET_FILE):
-        f = open(BUDGET_FILE, "w")
-        f.write("Food|4000.0\n")
-        f.write("Transport|1500.0\n")
-        f.write("Academic|2500.0\n")
-        f.write("Entertainment|2000.0\n")
-        f.write("Utilities|1500.0\n")
-        f.write("Other|1000.0\n")
-        f.close()
+EXPENSES_FILE = "expenses.txt"
+
+def start_files():
+
+    if not os.path.exists(EXPENSES_FILE):
+
+        with open(EXPENSES_FILE, "w") as f:
+
+            f.write("E201|2026-10-14|Academic|900.0|Engineering Books\n")
+
+            f.write("E202|2026-10-17|Food|350.0|College Lunch\n")
+
+            f.write("E203|2026-10-21|Travel|650.0|Metro Expenses\n")
+
+            f.write("E204|2026-10-25|Entertainment|500.0|Movie Tickets\n")
+
+            f.write("E205|2026-10-28|Stationery|180.0|Notebook and Pens\n")
 
 
 def get_all_expenses():
